@@ -1,0 +1,1 @@
+# Strukturorganisasiditdal2026
