@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi DJED</title>
+    <style>
+        /* --- CSS VARIABLES & THEMES --- */
+        :root {
+            /* Warna Tetap */
+            --primary-blue: #005b96;
+            --accent-pink: #d63384;
+            --color-pns: #4bc0c0;
+            --color-pppk: #36a2eb;
+            --color-pjlp: #ffcd56;
+            --ppns-gold: #FFD700;
+
+            /* TEMA TERANG (DEFAULT) */
+            --bg-body: #f4f6f9;
+            --bg-header: #03396c;
+            --bg-card: #ffffff;
+            --bg-staff: #f8f9fa;
+            --bg-input: #ffffff;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --text-header: #ffffff;
+            --line-color: #cccccc;
+            --border-color: #eeeeee;
+            --shadow: rgba(0,0,0,0.05);
+            --donut-empty: #f0f0f0;
+            --btn-toggle-bg: rgba(255,255,255,0.2);
+        }
+
+        /* TEMA GELAP (DARK MODE) */
+        body.dark-mode {
+            --bg-body: #121212;
+            --bg-header: #1a1a1a;
+            --bg-card: #1e1e1e;
+            --bg-staff: #2c2c2c;
+            --bg-input: #333333;
+            --text-main: #e0e0e0;
+            --text-secondary: #aaaaaa;
+            --text-header: #e0e0e0;
+            --line-color: #555555;
+            --border-color: #444444;
+            --shadow: rgba(0,0,0,0.5);
+            --donut-empty: #333333;
+            --btn-toggle-bg: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--bg-header);
+            color: var(--text-header);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .brand img {
+            height: 60px;
+            width: auto;
+            background-color: white;
+            border-radius: 50%;
+            padding: 5px;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.95rem;
+            font-weight: 400;
+            opacity: 0.9;
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box input {
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+            width: 250px;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        .theme-toggle {
+            background: var(--btn-toggle-bg);
+            border: 1px solid var(--text-header);
+            color: var(--text-header);
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* --- Org Chart Container --- */
+        .org-container {
+            padding: 40px 20px;
+            overflow-x: auto;
+            text-align: center;
+            min-height: 70vh;
+            background-image: radial-gradient(var(--line-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            margin-bottom: 20px;
+        }
+
+        /* --- Tree CSS Logic --- */
+        .tree { display: inline-table; margin: 0 auto; }
+        .tree ul { padding-top: 20px; position: relative; transition: all 0.5s; display: flex; justify-content: center; }
+        .tree li { float: left; text-align: center; list-style-type: none; position: relative; padding: 20px 10px 0 10px; transition: all 0.5s; }
+        
+        .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid var(--line-color); width: 50%; height: 20px; transition: border-color 0.3s; }
+        .tree li::after { right: auto; left: 50%; border-left: 2px solid var(--line-color); }
+        .tree li:only-child::after, .tree li:only-child::before { display: none; }
+        .tree li:only-child{ padding-top: 0;}
+        .tree li:first-child::before, .tree li:last-child::after{ border: 0 none; }
+        .tree li:last-child::before{ border-right: 2px solid var(--line-color); border-radius: 0 5px 0 0; }
+        .tree li:first-child::after{ border-radius: 5px 0 0 0; }
+        .tree ul ul::before{ content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--line-color); width: 0; height: 20px; transition: border-color 0.3s;}
+
+        /* --- Node Cards --- */
+        .node-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 15px 20px; /* Sedikit diperbesar */
+            text-decoration: none;
+            color: var(--text-secondary);
+            display: inline-block;
+            border-radius: 8px;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 140px;
+            max-width: 240px;
+            box-shadow: 0 4px 6px var(--shadow);
+            z-index: 2;
+        }
+        .node-card:hover { transform: translateY(-5px); border-color: var(--primary-blue); box-shadow: 0 8px 15px var(--shadow); }
+        
+        .highlight { 
+            background-color: #ffeeba !important; 
+            border: 2px solid #ffc107 !important; 
+            color: #333 !important; 
+            transform: scale(1.1); 
+            z-index: 10; 
+        }
+        .highlight .name, .highlight .role, .highlight .staff-item { color: #333 !important; }
+
+        /* Level Specific Styling - PERBAIKAN LEVEL 1 (DIREKTUR) */
+        .level-1 .node-card { 
+            background: var(--bg-card); /* Kembali ke background kartu biasa */
+            border-top: 5px solid var(--primary-blue); /* Border atas tebal biru */
+            min-width: 280px; 
+        }
+        .level-1 .name { 
+            font-size: 1.4rem; 
+            font-weight: bold; 
+            margin-top: 10px; 
+            color: var(--primary-blue); /* Nama warna biru */
+        }
+        .level-1 .role { 
+            color: var(--text-secondary); /* Role warna abu gelap */
+            font-size: 0.95rem; 
+            font-weight: 500;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+        .level-1 .avatar { 
+            width: 90px; 
+            height: 90px; 
+            background: #e0e0e0; 
+            border: 3px solid var(--bg-body); 
+            color: var(--primary-blue);
+            font-size: 2rem;
+        }
+        
+        .level-2 .node-card { border-top: 4px solid var(--accent-pink); }
+        .level-2 .name { color: var(--accent-pink); font-weight: bold; }
+        
+        .level-3 .node-card { 
+            background: var(--bg-staff); 
+            border-top: 4px solid #6c757d; 
+        }
+        .level-3 .name { font-weight: 600; color: var(--text-main); }
+        
+        /* DROPDOWN STYLING */
+        .staff-group { 
+            background: var(--bg-card); 
+            border-radius: 8px; 
+            padding: 10px; 
+            box-shadow: 0 2px 4px var(--shadow); 
+            margin-top: 5px; 
+            border: 1px solid var(--border-color);
+            display: none; 
+            animation: fadeIn 0.3s ease-in-out;
+            max-width: 260px;
+            margin-left: auto;
+            margin-right: auto;
+            text-align: left;
+        }
+        
+        .staff-group.show { display: block; }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--primary-blue);
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-top: 8px;
+            width: 100%;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            font-weight: 600;
+        }
+        
+        .toggle-btn:hover { background-color: rgba(0, 91, 150, 0.1); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .staff-item { 
+            display: block; 
+            padding: 8px 10px; 
+            margin: 4px 0; 
+            background: var(--bg-staff); 
+            border-radius: 4px; 
+            font-size: 0.85rem; 
+            color: var(--text-main); 
+            border-left: 3px solid var(--primary-blue); 
+            line-height: 1.3;
+            border: 1px solid var(--border-color); 
+            border-left: 3px solid var(--primary-blue);
+        }
+        
+        .staff-role-desc {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        .role { display: block; font-size: 0.75rem; margin-top: 4px; color: var(--text-secondary); font-weight: 500; text-transform: uppercase; }
+        
+        .avatar { 
+            width: 50px; 
+            height: 50px; 
+            background: var(--primary-blue); 
+            color: white;
+            border-radius: 50%; 
+            margin: 0 auto 10px auto; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold; 
+            font-size: 1.2rem; 
+        }
+        
+        /* Image Avatar Fix */
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        /* PPNS Badge Style */
+        .ppns-badge {
+            background-color: var(--ppns-gold);
+            color: #000;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+            font-weight: 800;
+            display: inline-block;
+            vertical-align: middle;
+            border: 1px solid #daa520;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* --- BOTTOM: STATISTICS DASHBOARD --- */
+        .bottom-stats-container {
+            background: var(--bg-card);
+            border-top: 4px solid var(--primary-blue);
+            padding: 30px 20px;
+            transition: background-color 0.3s;
+        }
+
+        .stats-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .charts-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .chart-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .circular-chart {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--color) var(--percent), var(--donut-empty) 0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            position: relative;
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+
+        .inner-circle {
+            width: 90px;
+            height: 90px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .chart-percentage {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .chart-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .chart-count {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-top: 5px;
+        }
+
+        .gender-container {
+            background: var(--bg-staff);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .gender-bar-wrapper {
+            margin-top: 15px;
+            height: 40px;
+            width: 100%;
+            background: var(--donut-empty);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .bar-male {
+            background: linear-gradient(90deg, #005b96, #007cc7);
+            display: flex;
+            align-items: center;
+            padding-left: 15px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: width 1s ease-in-out;
+        }
+
+        .bar-female {
+            background: linear-gradient(90deg, #d63384, #e64980);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: width 1s ease-in-out;
+        }
+
+        .gender-legend {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 768px) {
+            .stats-wrapper { grid-template-columns: 1fr; }
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <!-- Logo Image -->
+        <img src="logo.png" alt="Logo DJED" onerror="this.style.display='none'; document.getElementById('logo-placeholder').style.display='flex'">
+        <div id="logo-placeholder" style="display:none; width:40px; height:40px; background:white; border-radius:50%; align-items:center; justify-content:center; color:var(--dark-blue); font-weight:bold;">DJED</div>
+
+        <div class="brand-text">
+            <h1>STRUKTUR ORGANISASI</h1>
+            <span>Direktorat Pengendalian Ekosistem Digital</span>
+        </div>
+    </div>
+
+    <div class="dashboard-controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari nama pegawai..." onkeyup="searchOrg()">
+        </div>
+        <!-- Tombol Toggle Tema -->
+        <button class="theme-toggle" onclick="toggleTheme()" title="Ubah Mode Gelap/Terang">
+            🌓
+        </button>
+    </div>
+</header>
+
+<!-- BAGIAN ATAS: STRUKTUR ORGANISASI -->
+<div class="org-container">
+    <div class="tree" id="orgChart">
+        <!-- Chart Render -->
+    </div>
+</div>
+
+<!-- BAGIAN BAWAH: STATISTIK -->
+<div class="bottom-stats-container">
+    <div class="stats-wrapper">
+        
+        <!-- Grafik Status Pegawai -->
+        <div class="stats-col">
+            <div class="section-title">Status Kepegawaian</div>
+            <div class="charts-row">
+                <div class="chart-item">
+                    <div class="circular-chart" style="--color: var(--color-pns); --percent: 51%;">
+                        <div class="inner-circle"><span class="chart-percentage" style="color:var(--color-pns)">51%</span></div>
+                    </div>
+                    <div class="chart-count">46 Orang</div>
+                    <div class="chart-label">Pegawai PNS</div>
+                </div>
+                <div class="chart-item">
+                    <div class="circular-chart" style="--color: var(--color-pppk); --percent: 36%;">
+                        <div class="inner-circle"><span class="chart-percentage" style="color:var(--color-pppk)">36%</span></div>
+                    </div>
+                    <div class="chart-count">32 Orang</div>
+                    <div class="chart-label">Pegawai PPPK</div>
+                </div>
+                <div class="chart-item">
+                    <div class="circular-chart" style="--color: var(--color-pjlp); --percent: 13%;">
+                        <div class="inner-circle"><span class="chart-percentage" style="color:#e6b800">13%</span></div>
+                    </div>
+                    <div class="chart-count">12 Orang</div>
+                    <div class="chart-label">Pegawai PJLP</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik Gender -->
+        <div class="stats-col">
+            <div class="section-title">Komposisi Gender</div>
+            <div class="gender-container">
+                <div class="gender-bar-wrapper">
+                    <div class="bar-male" style="width: 60%"><span>Laki-laki</span></div>
+                    <div class="bar-female" style="width: 40%"><span>Perempuan</span></div>
+                </div>
+                <div class="gender-legend">
+                    <div><strong style="font-size:1.2rem; color:var(--primary-blue)">60%</strong><div style="font-size:0.85rem; color:var(--text-secondary)">Didominasi Laki-laki</div></div>
+                    <div style="text-align:right"><strong style="font-size:1.2rem; color:var(--accent-pink)">40%</strong><div style="font-size:0.85rem; color:var(--text-secondary)">Total 90 Personel</div></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- JAVASCRIPT FOR THEME TOGGLE ---
+    function toggleTheme() {
+        document.body.classList.toggle('dark-mode');
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+        } else {
+            localStorage.setItem('theme', 'light');
+        }
+    }
+
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+    }
+
+    // --- DATA ORGANISASI ---
+    const ppnsList = [
+        "Ario Bhargowo", "Dany Suwardany A", "Dito Ari Wicaksono", 
+        "Febran Suryawan", "Iman Sanjaya", "Lucky Deliawan", 
+        "Marjoko Saptadi Nurcahyo", "Rini Kustiani", "Sutarno",
+        "Christ Polin", "Muchammad Ghofur Al Amin"
+    ];
+
+    const orgData = {
+        name: "Dany Suwardany A",
+        role: "Direktur Pengendalian Ekosistem Digital",
+        level: 1,
+        // Using ui-avatars to ensure the image works even without file upload
+        // If you have a local file, change this to: photoUrl: "Dany_Suwardany.jpg"
+        photoUrl: "https://ui-avatars.com/api/?name=Dany+Suwardany&background=005b96&color=fff&size=128", 
+        children: [
+            // 1. TATA USAHA
+            {
+                name: "Indri Muktiasih",
+                role: "Kasubag Tata Usaha",
+                level: 2,
+                staff: [
+                    "Mohamad Furqon|Pengelolaan Keuangan",
+                    "Andreas Anggoro|Pengelolaan Keuangan",
+                    "Astri Indriyati|Manajemen Umum & SDM",
+                    "Rizki Nurdiandi|Manajemen Umum & SDM",
+                    "Sri Wahyuni|Manajemen Umum & SDM",
+                    "Reza Rahim Saputra|Pengelolaan Keuangan",
+                    "Suraiya Noor Isnaeni Safura|Manajemen Umum & SDM",
+                    "Gina Sintia Zaelani|Pengelolaan Program Kerja",
+                    "Heru Riski Marscika|Pengelolaan Program Kerja",
+                    "Yusril Atmayudha|Pengelolaan Program Kerja",
+                    "Zharifah Yumna Purwanto|Manajemen Umum & SDM",
+                    "Didi|Manajemen Umum & SDM",
+                    "Muhammad Alwi Ahmadi|Manajemen Umum & SDM",
+                    "Haryadi|Manajemen Umum & SDM"
+                ]
+            },
+
+            // 2. TIM OPTIMALISASI PNBP (RINI KUSTIANI)
+            {
+                name: "Rini Kustiani",
+                role: "Ketua Tim Optimalisasi PNBP & Penanganan Sanksi Denda",
+                level: 2,
+                children: [
+                    { 
+                        name: "Intan Retno Heryanti", role: "PIC Optimalisasi BHP Telekomunikasi & Sanksi Denda", level: 3,
+                        staff: ["Retta Makhfiroh", "Ahmad Rifai", "Hedi Nurul Ichsani", "Panji Wisnu Tri Kusuma", "Mega Putri Utami", "Ariyoza Aryaputera Budi"] 
+                    },
+                    { 
+                        name: "Diandra Pepi Vabiani", role: "PIC Optimalisasi KPLPU & Sanksi Denda Pos Penyiaran", level: 3,
+                        staff: ["Radhiyansyah Amri", "Ari Ismanto", "R. Angga Achmad Prayuga", "Selby Intan Widiany", "Sumarno"] 
+                    },
+                    {
+                        name: "Ario Bhargowo", role: "PIC Penanganan Sanksi Denda dan Piutang PNBP", level: 3,
+                        staff: ["Dito Ari Wicaksono", "Rafi Devara", "Mohamad Furqon", "Candra Wijaya"]
+                    }
+                ]
+            },
+
+            // 3. TIM MONEV TELEKOMUNIKASI (ANAK AGUNG)
+            {
+                name: "Anak Agung Gede Oka",
+                role: "Ketua Tim Monev Penyelenggaraan Telekomunikasi",
+                level: 2,
+                children: [
+                    { 
+                        name: "Sindhu Syahdan P", role: "PIC Monev Penyelenggaraan Jaringan Telekomunikasi", level: 3,
+                        staff: ["Gendhis Azzukhruf Dynastuti", "Safira Yuniar Putri Buana", "Susilawati", "Aris Munandar Wicaksono", "Salindri Hanum Hayuningtyas", "Fida Faidah", "Akbar Muhammad Fachrurozi"] 
+                    },
+                    { 
+                        name: "Rio Triawan", role: "PIC Monev Penyelenggaraan Jasa Telekomunikasi", level: 3,
+                        staff: ["Desy Catur Wulandari", "Fifie Sepdwiyani Susanto", "Ervan Novian", "Bakti Sugiono", "Candra Wijaya", "Rohmat Husen", "Mochammad Rullyansyach", "Ariyoza Aryaputera Budi"] 
+                    }
+                ]
+            },
+
+            // 4. TIM MONEV POS & PENYIARAN (FEBRAN)
+            {
+                name: "Febran Suryawan",
+                role: "Ketua Tim Monev Penyelenggaraan Pos & Penyiaran",
+                level: 2,
+                children: [
+                    { 
+                        name: "Kaharudin Aldian Saputra", role: "PIC Monev Penyelenggaraan Penyiaran", level: 3,
+                        staff: ["Tubagus Irfan Sudradjat", "Widya Laelani Rizki", "Listi Farida", "Arfin Anfasha", "Indra Trianthono"] 
+                    },
+                    { 
+                        name: "Christ Polin", role: "PIC Monev Penyelenggaraan Pos", level: 3,
+                        staff: ["Tupala Amarendra Dibyodharma", "Modesta Binti Husna", "Lerenia Reza Noermasari", "Priyatna Kusuma", "Dini Anggraini", "Pujo Setiawan"] 
+                    }
+                ]
+            },
+
+            // 5. TIM SISFO & DATA INTELLIGENCE (IMAN SANJAYA)
+            {
+                name: "Iman Sanjaya",
+                role: "Ketua Tim Pengelolaan Sistem Informasi & Data Intelligence",
+                level: 2,
+                children: [
+                    { 
+                        name: "Putri Ika Pratiwi", role: "PIC Kepatuhan Kewajiban Penyampaian Laporan", level: 3,
+                        staff: ["Tupala Amarendra Dibyodharma", "Heriyanto", "Fadel Taufiq"] 
+                    },
+                    { 
+                        name: "Muchammad Ghofur Al Amin", role: "PIC Pengembangan dan Pengelolaan Sistem Informasi", level: 3,
+                        staff: ["Roby Putra Gunawan", "Adi Purwoko", "Ardita Destiani"] 
+                    },
+                    { 
+                        name: "Septizar Tri Astika", role: "PIC Data Intelligence", level: 3,
+                        staff: ["Sitia Gamawati Erta Lestari", "Wienika Kalolita", "Arif Tri Haryono", "Nindala Divaoni"] 
+                    }
+                ]
+            },
+
+            // 6. TIM PENERTIBAN & PERLINDUNGAN (SUMINI)
+            {
+                name: "Sumini",
+                role: "Ketua Tim Penertiban dan Perlindungan Pengguna",
+                level: 2,
+                children: [
+                    { 
+                        name: "Barokat Zainul Alam", role: "PIC Penertiban & Penegakan Hukum Pos, Telekomunikasi & Penyiaran", level: 3,
+                        staff: ["Lucky Deliawan", "Rafi Devara", "Marjoko Saptadi Nurcahyo", "Raden Edy Tyahyono", "Haning Nugrahadi"] 
+                    },
+                    { 
+                        name: "Sutarno", role: "PIC Perlindungan Pengguna", level: 3,
+                        staff: ["Sindhu Syahdan P", "Sasrawati", "Natalia Rina Hapsari", "Hamim Ahmad Irfansyah", "Wulan Marfiani", "Estu Putri Arini"] 
+                    }
+                ]
+            }
+        ]
+    };
+
+    function getInitials(name) {
+        if(name.includes("|")) name = name.split("|")[0]; 
+        return name.split(" ").map((n)=>n[0]).slice(0,2).join("");
+    }
+
+    function formatNameWithBadge(text) {
+        let name = text;
+        let role = "";
+        
+        if(text.includes("|")) {
+            const parts = text.split("|");
+            name = parts[0];
+            role = parts[1];
+        }
+
+        let displayName = name;
+        if (ppnsList.includes(name)) {
+            displayName += ` <span class="ppns-badge">PPNS</span>`;
+        }
+
+        if(role) {
+            displayName += `<span class="staff-role-desc">${role}</span>`;
+        }
+
+        return displayName;
+    }
+
+    function toggleStaff(btn) {
+        const staffGroup = btn.nextElementSibling;
+        staffGroup.classList.toggle('show');
+        if (staffGroup.classList.contains('show')) {
+            btn.innerHTML = btn.innerHTML.replace("▼ Lihat", "▲ Tutup");
+        } else {
+            btn.innerHTML = btn.innerHTML.replace("▲ Tutup", "▼ Lihat");
+        }
+    }
+
+    function renderTree(node) {
+        let html = `<li>`;
+        
+        let avatarHtml = '';
+        if (node.level === 1 && node.photoUrl) {
+            avatarHtml = `<div class="avatar"><img src="${node.photoUrl}" alt="${node.name}"></div>`;
+        } else {
+            avatarHtml = `<div class="avatar">${getInitials(node.name)}</div>`;
+        }
+
+        const displayName = formatNameWithBadge(node.name);
+
+        html += `
+            <div class="node-card level-${node.level}" data-name="${node.name} ${node.staff ? node.staff.join(' ') : ''}">
+                ${avatarHtml}
+                <div class="name">${displayName}</div>
+                <div class="role">${node.role}</div>
+        `;
+
+        if (node.staff && node.staff.length > 0) {
+            html += `<button class="toggle-btn" onclick="toggleStaff(this)">▼ Lihat ${node.staff.length} Anggota</button>`;
+            
+            html += `<div class="staff-group">`;
+            node.staff.forEach(person => {
+                const displayStaff = formatNameWithBadge(person);
+                html += `<div class="staff-item">${displayStaff}</div>`;
+            });
+            html += `</div>`;
+        }
+
+        html += `</div>`; 
+
+        if (node.children && node.children.length > 0) {
+            html += `<ul>`;
+            node.children.forEach(child => {
+                html += renderTree(child);
+            });
+            html += `</ul>`;
+        }
+
+        html += `</li>`;
+        return html;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const chartContainer = document.getElementById('orgChart');
+        const listHtml = `<ul>${renderTree(orgData)}</ul>`;
+        chartContainer.innerHTML = listHtml;
+    });
+
+    function searchOrg() {
+        const input = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.node-card');
+        const staffItems = document.querySelectorAll('.staff-item');
+
+        cards.forEach(card => card.classList.remove('highlight'));
+        staffItems.forEach(item => item.classList.remove('highlight'));
+
+        if (input.length < 2) return;
+
+        cards.forEach(card => {
+            const cleanName = card.querySelector('.name').innerText.toLowerCase();
+            if (cleanName.includes(input)) {
+                card.classList.add('highlight');
+                card.scrollIntoView({behavior: "smooth", block: "center", inline: "center"});
+            }
+        });
+
+        staffItems.forEach(item => {
+             const cleanItem = item.innerText.toLowerCase();
+            if (cleanItem.includes(input)) {
+                item.classList.add('highlight');
+                const parentCard = item.closest('.node-card');
+                parentCard.classList.add('highlight');
+                
+                const group = item.closest('.staff-group');
+                if (group) {
+                    group.classList.add('show');
+                    const btn = group.previousElementSibling;
+                    if(btn && btn.classList.contains('toggle-btn')){
+                        btn.innerHTML = btn.innerHTML.replace("▼ Lihat", "▲ Tutup");
+                    }
+                }
+                item.scrollIntoView({behavior: "smooth", block: "center", inline: "center"});
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
